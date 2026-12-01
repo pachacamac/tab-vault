@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "TabVault — Semantic Tab Archiver",
+  "version": "0.1.0",
+  "description": "Auto-archives stale tabs into a searchable local semantic vault.",
+  "permissions": [
+    "tabs",
+    "alarms",
+    "storage",
+    "scripting",
+    "offscreen",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open TabVault"
+  },
+  "commands": {
+    "archive-current-tab": {
+      "suggested_key": {
+        "default": "Alt+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Send current tab to TabVault immediately"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co"
+  }
+}

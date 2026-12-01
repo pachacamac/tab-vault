@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabVault</title>
+    <link rel="stylesheet" href="./vault.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>TabVault</h1>
+        <span id="statsBadge" class="badge">0 archived</span>
+      </div>
+
+      <div class="search-wrapper">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Semantic search across archived tabs (e.g. 'distributed consensus' or 'recipes')..."
+          autocomplete="off"
+        />
+        <span id="modelStatus" class="model-status">Loading local AI...</span>
+      </div>
+
+      <div class="controls">
+        <label class="stale-threshold-label" for="staleThresholdSelect" title="Auto-archive inactive tabs">
+          Auto-archive after:
+          <select id="staleThresholdSelect" class="stale-select">
+            <option value="6">6 hours</option>
+            <option value="24">1 day</option>
+            <option value="48">2 days</option>
+            <option value="72" selected>3 days (default)</option>
+            <option value="168">7 days</option>
+            <option value="336">14 days</option>
+          </select>
+        </label>
+        <div class="view-switcher">
+          <button class="view-btn active" data-view="timeline">Timeline</button>
+          <button class="view-btn" data-view="domain">Domain</button>
+          <button class="view-btn" data-view="map">2D Map</button>
+        </div>
+        <button id="sweepBtn" class="secondary-btn" title="Archive tabs older than configured threshold now">
+          Sweep
+        </button>
+        <button id="exportBtn" class="secondary-btn" title="Download JSON backup">Export</button>
+        <button id="importBtn" class="secondary-btn" title="Restore from JSON backup">Import</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <main id="vaultContainer" class="container"></main>
+    <div id="mapWrapper" class="map-wrapper hidden">
+      <div class="map-canvas-stage">
+        <canvas id="semanticCanvas"></canvas>
+        <div class="graph-controls">
+          <button type="button" id="resetGraphViewBtn" class="secondary-btn graph-ctrl-btn">Reset View</button>
+          <span class="graph-hint">Scroll to zoom · drag to pan · hover or click a dot</span>
+        </div>
+        <div class="map-tuning" id="mapTuning">
+          <label class="map-tuning-row" for="clusterStrictnessRange" title="Higher = tabs need stronger semantic similarity to share a cluster">
+            <span class="map-tuning-label">Cluster strictness</span>
+            <span id="clusterStrictnessValue" class="map-tuning-value">0.58</span>
+          </label>
+          <input
+            type="range"
+            id="clusterStrictnessRange"
+            class="map-tuning-range"
+            min="50"
+            max="68"
+            step="1"
+            value="58"
+          />
+          <label class="map-tuning-row" for="minClusterSizeSelect" title="Hide small groups that don't meet this tab count">
+            <span class="map-tuning-label">Min tabs / cluster</span>
+            <select id="minClusterSizeSelect" class="stale-select map-tuning-select">
+              <option value="2" selected>2+</option>
+              <option value="3">3+</option>
+              <option value="4">4+</option>
+              <option value="5">5+</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <aside id="mapTooltip" class="map-side-panel map-side-panel--empty" aria-live="polite" aria-label="Tab details">
+        <p class="map-side-panel-placeholder">Hover or click a dot on the map to inspect a tab.</p>
+        <div class="map-side-panel-content">
+          <div class="map-side-panel-header">
+            <img id="tooltipFavicon" class="tooltip-favicon" alt="" />
+            <div class="map-tooltip-text">
+              <strong id="tooltipTitle"></strong>
+              <span id="tooltipMeta"></span>
+            </div>
+            <button type="button" id="tooltipDismiss" class="side-panel-dismiss" title="Clear selection" aria-label="Clear selection">×</button>
+          </div>
+          <p id="tooltipSnippet" class="tooltip-snippet"></p>
+          <div class="map-tooltip-actions">
+            <button id="tooltipRestore" type="button" class="restore-btn">Restore Tab</button>
+            <a id="tooltipOpen" class="secondary-btn tooltip-open-btn" href="#" target="_blank" rel="noopener">Open</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="./vault.ts"></script>
+  </body>
+</html>
